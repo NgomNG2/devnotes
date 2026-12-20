@@ -1,11 +1,11 @@
 import bleach
 import markdown
 from django.contrib.auth.decorators import login_required
-from django.db.models import Q
+from django.contrib.postgres.search import SearchQuery, SearchRank
 from django.shortcuts import get_object_or_404, redirect, render
 
 from .forms import NoteForm
-from .models import Note, Tag
+from .models import Note, Tag, normaliser
 
 # Balises autorisées après conversion Markdown -> HTML (anti-XSS).
 ALLOWED_TAGS = {
@@ -30,7 +30,13 @@ def note_liste(request):
     tag = request.GET.get("tag", "").strip()
 
     if q:
-        notes = notes.filter(Q(titre__icontains=q) | Q(corps__icontains=q))
+        # Recherche plein-texte Postgres, racinisée en français.
+        query = SearchQuery(normaliser(q), config="french", search_type="websearch")
+        notes = (
+            notes.annotate(rank=SearchRank("search_vector", query))
+            .filter(search_vector=query)
+            .order_by("-rank", "-epinglee", "-modifie_le")
+        )
     if tag:
         notes = notes.filter(tags__nom=tag)
 
