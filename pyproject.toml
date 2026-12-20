@@ -11,3 +11,22 @@ dependencies = [
     "markdown>=3.11.4",
     "psycopg[binary]>=3.3.10",
 ]
+
+[dependency-groups]
+dev = [
+    "pytest-django>=4.14.0",
+    "ruff>=0.17.8",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py314"
+extend-exclude = ["**/migrations/*"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "DJ"]
+
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "config.settings"
+python_files = ["tests.py", "test_*.py"]
+

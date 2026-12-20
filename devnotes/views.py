@@ -9,11 +9,30 @@ from .models import Note, Tag, normaliser
 
 # Balises autorisées après conversion Markdown -> HTML (anti-XSS).
 ALLOWED_TAGS = {
-    "p", "br", "hr", "pre", "code", "blockquote",
-    "ul", "ol", "li",
-    "h1", "h2", "h3", "h4", "h5", "h6",
-    "strong", "em", "a",
-    "table", "thead", "tbody", "tr", "th", "td",
+    "p",
+    "br",
+    "hr",
+    "pre",
+    "code",
+    "blockquote",
+    "ul",
+    "ol",
+    "li",
+    "h1",
+    "h2",
+    "h3",
+    "h4",
+    "h5",
+    "h6",
+    "strong",
+    "em",
+    "a",
+    "table",
+    "thead",
+    "tbody",
+    "tr",
+    "th",
+    "td",
 }
 ALLOWED_ATTRIBUTES = {"a": ["href", "title"]}
 
