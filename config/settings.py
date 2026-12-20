@@ -62,7 +62,7 @@ ROOT_URLCONF = 'config.urls'
 TEMPLATES = [
     {
         'BACKEND': 'django.template.backends.django.DjangoTemplates',
-        'DIRS': [],
+        'DIRS': [BASE_DIR / 'templates'],
         'APP_DIRS': True,
         'OPTIONS': {
             'context_processors': [
@@ -78,6 +78,11 @@ WSGI_APPLICATION = 'config.wsgi.application'
 
 # Modèle utilisateur personnalisé : à définir AVANT la première migration.
 AUTH_USER_MODEL = 'accounts.User'
+
+# Redirections d'authentification (vues fournies par django.contrib.auth.urls).
+LOGIN_URL = 'login'
+LOGIN_REDIRECT_URL = 'note_liste'
+LOGOUT_REDIRECT_URL = 'login'
 
 
 # Database

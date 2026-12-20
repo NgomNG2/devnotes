@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+
+{% block title %}Supprimer · devnotes{% endblock %}
+
+{% block content %}
+  <h1>Supprimer « {{ note.titre }} » ?</h1>
+  <p>Cette action est définitive.</p>
+  <form method="post">
+    {% csrf_token %}
+    <button type="submit" class="danger">Supprimer</button>
+    <a href="{% url 'note_detail' note.pk %}">Annuler</a>
+  </form>
+{% endblock %}

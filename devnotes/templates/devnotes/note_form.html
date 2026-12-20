@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+
+{% block title %}{% if note %}Éditer{% else %}Nouvelle note{% endif %} · devnotes{% endblock %}
+
+{% block content %}
+  <h1>{% if note %}Éditer « {{ note.titre }} »{% else %}Nouvelle note{% endif %}</h1>
+  <form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit">Enregistrer</button>
+    <a href="{% if note %}{% url 'note_detail' note.pk %}{% else %}{% url 'note_liste' %}{% endif %}">Annuler</a>
+  </form>
+{% endblock %}

@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+
+{% block title %}Notes · devnotes{% endblock %}
+
+{% block content %}
+  <div class="toolbar">
+    <h1 style="margin-right:auto">Mes notes</h1>
+    <a href="{% url 'note_create' %}">+ Nouvelle note</a>
+  </div>
+
+  <form method="get" class="toolbar">
+    <input type="text" name="q" value="{{ q }}" placeholder="Rechercher…" style="flex:1">
+    {% if tag %}<input type="hidden" name="tag" value="{{ tag }}">{% endif %}
+    <button type="submit">Chercher</button>
+    {% if q or tag %}<a href="{% url 'note_liste' %}">Réinitialiser</a>{% endif %}
+  </form>
+
+  {% if tags %}
+    <p>
+      {% for t in tags %}
+        <a class="tag" href="?tag={{ t.nom|urlencode }}">{{ t.nom }}</a>
+      {% endfor %}
+    </p>
+  {% endif %}
+
+  {% for note in notes %}
+    <div class="card">
+      <h2 style="margin:.2rem 0"><a href="{% url 'note_detail' note.pk %}">{{ note.titre }}</a>{% if note.epinglee %} 📌{% endif %}</h2>
+      <p class="muted">modifiée le {{ note.modifie_le|date:"d/m/Y H:i" }}</p>
+      {% for t in note.tags.all %}<span class="tag">{{ t.nom }}</span>{% endfor %}
+    </div>
+  {% empty %}
+    <p class="muted">Aucune note pour l'instant.</p>
+  {% endfor %}
+{% endblock %}
