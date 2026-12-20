@@ -1,3 +1,5 @@
+import html
+
 import pytest
 from django.contrib.auth import get_user_model
 from django.urls import reverse
@@ -10,13 +12,15 @@ User = get_user_model()
 @pytest.fixture
 def user(db):
     return User.objects.create_user(
-        username="alice", email="alice@example.com", password="secret123"
+        username="fatou", email="fatou@example.com", password="secret123"
     )
 
 
 @pytest.fixture
 def autre_utilisateur(db):
-    return User.objects.create_user(username="bob", email="bob@example.com", password="secret123")
+    return User.objects.create_user(
+        username="moussa", email="moussa@example.com", password="secret123"
+    )
 
 
 @pytest.fixture
@@ -35,15 +39,17 @@ def test_liste_exige_une_connexion(client):
 
 
 def test_liste_ne_montre_que_ses_notes(client, user, autre_utilisateur):
-    Note.objects.create(owner=user, titre="Note d'Alice", corps="x")
-    Note.objects.create(owner=autre_utilisateur, titre="Note de Bob", corps="x")
+    Note.objects.create(owner=user, titre="Note de Fatou", corps="x")
+    Note.objects.create(owner=autre_utilisateur, titre="Note de Moussa", corps="x")
     client.force_login(user)
 
     response = client.get(reverse("note_liste"))
 
     assert response.status_code == 200
-    assert "Note d'Alice" in response.content.decode()
-    assert "Note de Bob" not in response.content.decode()
+    # unescape : inverse l'auto-échappement HTML du template (apostrophes, &, <…)
+    contenu = html.unescape(response.content.decode())
+    assert "Note de Fatou" in contenu
+    assert "Note de Moussa" not in contenu
 
 
 def test_detail_dune_note_dautrui_renvoie_404(client, user, autre_utilisateur):
