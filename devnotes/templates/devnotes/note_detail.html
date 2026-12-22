@@ -3,16 +3,21 @@
 {% block title %}{{ note.titre }} · devnotes{% endblock %}
 
 {% block content %}
-  <p><a href="{% url 'note_liste' %}">← Toutes les notes</a></p>
-  <h1>{{ note.titre }} {% if note.epinglee %}📌{% endif %}</h1>
-  <p class="muted">modifiée le {{ note.modifie_le|date:"d/m/Y H:i" }}</p>
-  {% for t in note.tags.all %}<span class="tag">{{ t.nom }}</span>{% endfor %}
+  <a class="back" href="{% url 'note_liste' %}">← Toutes les notes</a>
 
-  <article>{{ corps_html|safe }}</article>
+  <article class="card note-detail">
+    <header class="note-head">
+      <h1>{{ note.titre }}{% if note.epinglee %} 📌{% endif %}</h1>
+      <p class="muted">modifiée le {{ note.modifie_le|date:"d/m/Y H:i" }}</p>
+      <div>
+        {% for t in note.tags.all %}<span class="tag">{{ t.nom }}</span>{% endfor %}
+      </div>
+    </header>
+    <div class="prose">{{ corps_html|safe }}</div>
+  </article>
 
-  <hr>
   <div class="toolbar">
-    <a href="{% url 'note_update' note.pk %}">Éditer</a>
-    <a href="{% url 'note_delete' note.pk %}">Supprimer</a>
+    <a class="btn" href="{% url 'note_update' note.pk %}">Éditer</a>
+    <a class="btn btn-danger" href="{% url 'note_delete' note.pk %}">Supprimer</a>
   </div>
 {% endblock %}

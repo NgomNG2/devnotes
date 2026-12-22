@@ -3,11 +3,15 @@
 {% block title %}Supprimer · devnotes{% endblock %}
 
 {% block content %}
-  <h1>Supprimer « {{ note.titre }} » ?</h1>
-  <p>Cette action est définitive.</p>
-  <form method="post">
-    {% csrf_token %}
-    <button type="submit" class="danger">Supprimer</button>
-    <a href="{% url 'note_detail' note.pk %}">Annuler</a>
-  </form>
+  <div class="card danger-zone">
+    <h1>Supprimer « {{ note.titre }} » ?</h1>
+    <p>Cette action est définitive.</p>
+    <form method="post">
+      {% csrf_token %}
+      <div class="form-actions">
+        <button type="submit" class="btn btn-danger">Supprimer</button>
+        <a class="btn btn-ghost" href="{% url 'note_detail' note.pk %}">Annuler</a>
+      </div>
+    </form>
+  </div>
 {% endblock %}
