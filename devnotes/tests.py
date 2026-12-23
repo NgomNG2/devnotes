@@ -4,7 +4,7 @@ import pytest
 from django.contrib.auth import get_user_model
 from django.urls import reverse
 
-from .models import Note
+from .models import Note, Tag
 
 User = get_user_model()
 
@@ -65,7 +65,7 @@ def test_creation_attribue_le_proprietaire(client, user):
     client.force_login(user)
 
     response = client.post(
-        reverse("note_create"), {"titre": "Nouvelle", "corps": "corps", "tags": []}
+        reverse("note_create"), {"titre": "Nouvelle", "corps": "corps", "tags_text": ""}
     )
 
     assert response.status_code == 302
@@ -98,3 +98,48 @@ def test_markdown_est_rendu_en_html(client, user, note):
 
     assert response.status_code == 200
     assert "<p>" in response.context["corps_html"]
+
+
+def test_creation_avec_tags_en_texte_libre(client, user):
+    client.force_login(user)
+
+    client.post(
+        reverse("note_create"),
+        {"titre": "Avec tags", "corps": "x", "tags_text": "Django, Postgres, django"},
+    )
+
+    note = Note.objects.get(titre="Avec tags")
+    # minuscules et sans doublon
+    assert set(note.tags.values_list("nom", flat=True)) == {"django", "postgres"}
+
+
+def test_reutilisation_dun_tag_existant(client, user):
+    Tag.objects.create(nom="django")
+    client.force_login(user)
+
+    client.post(reverse("note_create"), {"titre": "T", "corps": "x", "tags_text": "django"})
+
+    assert Tag.objects.filter(nom__iexact="django").count() == 1
+
+
+def test_edition_remplace_les_tags(client, user):
+    note = Note.objects.create(owner=user, titre="T", corps="x")
+    note.tags.add(Tag.objects.create(nom="vieux"))
+    client.force_login(user)
+
+    client.post(
+        reverse("note_update", args=[note.pk]),
+        {"titre": "T", "corps": "x", "tags_text": "nouveau"},
+    )
+
+    assert list(note.tags.values_list("nom", flat=True)) == ["nouveau"]
+
+
+def test_formulaire_edition_pre_remplit_les_tags(client, user):
+    note = Note.objects.create(owner=user, titre="T", corps="x")
+    note.tags.add(Tag.objects.create(nom="django"), Tag.objects.create(nom="postgres"))
+    client.force_login(user)
+
+    response = client.get(reverse("note_update", args=[note.pk]))
+
+    assert response.context["form"]["tags_text"].value() == "django, postgres"

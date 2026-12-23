@@ -10,7 +10,7 @@
       <h1>{{ note.titre }}{% if note.epinglee %} 📌{% endif %}</h1>
       <p class="muted">modifiée le {{ note.modifie_le|date:"d/m/Y H:i" }}</p>
       <div>
-        {% for t in note.tags.all %}<span class="tag">{{ t.nom }}</span>{% endfor %}
+        {% for t in note.tags.all %}<a class="tag" href="{% url 'note_liste' %}?tag={{ t.nom|urlencode }}">{{ t.nom }}</a>{% endfor %}
       </div>
     </header>
     <div class="prose">{{ corps_html|safe }}</div>

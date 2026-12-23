@@ -7,6 +7,9 @@
   <form method="post" class="card form-card">
     {% csrf_token %}
     {{ form.as_p }}
+    <datalist id="tags-list">
+      {% for t in all_tags %}<option value="{{ t.nom }}"></option>{% endfor %}
+    </datalist>
     <div class="form-actions">
       <button type="submit" class="btn btn-primary">Enregistrer</button>
       <a class="btn btn-ghost" href="{% if note %}{% url 'note_detail' note.pk %}{% else %}{% url 'note_liste' %}{% endif %}">Annuler</a>

@@ -42,6 +42,11 @@ def render_markdown(text: str) -> str:
     return bleach.clean(html, tags=ALLOWED_TAGS, attributes=ALLOWED_ATTRIBUTES)
 
 
+def _tags_du_user(user):
+    """Tags utilisés dans les notes d'un utilisateur."""
+    return Tag.objects.filter(notes__owner=user).distinct()
+
+
 @login_required
 def note_liste(request):
     notes = Note.objects.filter(owner=request.user)
@@ -63,7 +68,7 @@ def note_liste(request):
         "notes": notes,
         "q": q,
         "tag": tag,
-        "tags": Tag.objects.filter(notes__owner=request.user).distinct(),
+        "tags": _tags_du_user(request.user),
     }
     return render(request, "devnotes/note_liste.html", context)
 
@@ -85,9 +90,13 @@ def note_create(request):
         note = form.save(commit=False)
         note.owner = request.user
         note.save()
-        form.save_m2m()
+        form.save_tags()
         return redirect("note_detail", pk=note.pk)
-    return render(request, "devnotes/note_form.html", {"form": form})
+    return render(
+        request,
+        "devnotes/note_form.html",
+        {"form": form, "all_tags": _tags_du_user(request.user)},
+    )
 
 
 @login_required
@@ -96,8 +105,13 @@ def note_update(request, pk):
     form = NoteForm(request.POST or None, instance=note)
     if request.method == "POST" and form.is_valid():
         note = form.save()
+        form.save_tags()
         return redirect("note_detail", pk=note.pk)
-    return render(request, "devnotes/note_form.html", {"form": form, "note": note})
+    return render(
+        request,
+        "devnotes/note_form.html",
+        {"form": form, "note": note, "all_tags": _tags_du_user(request.user)},
+    )
 
 
 @login_required
