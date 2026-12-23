@@ -13,10 +13,11 @@ plein-texte, prêt à être étendu.
 ## Fonctionnalités
 
 - Utilisateur personnalisé (`AUTH_USER_MODEL`) avec email unique
-- Authentification : inscription via admin, login/logout, reset de mot de passe
+- Authentification : inscription, login/logout, réinitialisation de mot de passe
 - Notes en Markdown (rendu sûr via `markdown` + `bleach`)
-- Tags, notes épinglées
+- Tags libres avec autocomplétion, notes épinglées
 - Recherche plein-texte PostgreSQL, racinisée en français et insensible aux accents
+- Pagination et recherche live (HTMX)
 - Chaque utilisateur ne voit que ses propres notes
 
 ## Démarrage
@@ -64,7 +65,7 @@ templates/       # templates partagés (base, login)
 
 ## Roadmap
 
-- [ ] Inscription publique
+- [x] Inscription publique
 - [ ] Partage de notes entre utilisateurs
 - [ ] API REST (DRF ou Django Ninja)
 - [ ] Export Markdown / import de fichiers

@@ -78,7 +78,7 @@ def test_recherche_plein_texte(client, user, note):
     response = client.get(reverse("note_liste"), {"q": "tsvector"})
 
     assert response.status_code == 200
-    assert list(response.context["notes"]) == [note]
+    assert list(response.context["page_obj"]) == [note]
 
 
 def test_recherche_insensible_aux_accents(client, user):
@@ -88,7 +88,7 @@ def test_recherche_insensible_aux_accents(client, user):
     response = client.get(reverse("note_liste"), {"q": "premiere"})
 
     assert response.status_code == 200
-    assert response.context["notes"].count() == 1
+    assert response.context["page_obj"].paginator.count == 1
 
 
 def test_markdown_est_rendu_en_html(client, user, note):
@@ -143,3 +143,27 @@ def test_formulaire_edition_pre_remplit_les_tags(client, user):
     response = client.get(reverse("note_update", args=[note.pk]))
 
     assert response.context["form"]["tags_text"].value() == "django, postgres"
+
+
+def test_pagination(client, user):
+    for i in range(8):
+        Note.objects.create(owner=user, titre=f"Note {i:02d}", corps="x")
+    client.force_login(user)
+
+    page1 = client.get(reverse("note_liste"))
+    page2 = client.get(reverse("note_liste"), {"page": 2})
+
+    assert page1.context["page_obj"].paginator.count == 8
+    assert len(page1.context["page_obj"]) == 6
+    assert len(page2.context["page_obj"]) == 2
+
+
+def test_recherche_htmx_renvoie_le_fragment(client, user, note):
+    client.force_login(user)
+
+    response = client.get(reverse("note_liste"), headers={"HX-Request": "true"})
+
+    assert response.status_code == 200
+    noms = [t.name for t in response.templates if t.name]
+    assert "devnotes/_resultats_notes.html" in noms
+    assert "devnotes/note_liste.html" not in noms

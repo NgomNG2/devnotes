@@ -2,6 +2,7 @@ import bleach
 import markdown
 from django.contrib.auth.decorators import login_required
 from django.contrib.postgres.search import SearchQuery, SearchRank
+from django.core.paginator import Paginator
 from django.shortcuts import get_object_or_404, redirect, render
 
 from .forms import NoteForm
@@ -64,13 +65,21 @@ def note_liste(request):
     if tag:
         notes = notes.filter(tags__nom=tag)
 
+    page_obj = Paginator(notes, 6).get_page(request.GET.get("page"))
+
     context = {
-        "notes": notes,
+        "page_obj": page_obj,
         "q": q,
         "tag": tag,
         "tags": _tags_du_user(request.user),
     }
-    return render(request, "devnotes/note_liste.html", context)
+    # Requête HTMX (recherche live) : on ne renvoie que le fragment de résultats.
+    template = (
+        "devnotes/_resultats_notes.html"
+        if request.headers.get("HX-Request")
+        else "devnotes/note_liste.html"
+    )
+    return render(request, template, context)
 
 
 @login_required

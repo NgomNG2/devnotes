@@ -4,13 +4,18 @@
 
 {% block content %}
   <div class="page-head">
-    <h1>Mes notes <span class="count">{{ notes|length }}</span></h1>
+    <h1>Mes notes <span class="count">{{ page_obj.paginator.count }}</span></h1>
     <span class="spacer"></span>
     <a class="btn btn-primary" href="{% url 'note_create' %}">+ Nouvelle note</a>
   </div>
 
   <form method="get" class="searchbar">
-    <input type="search" name="q" value="{{ q }}" placeholder="Rechercher dans mes notes…">
+    <input type="search" name="q" value="{{ q }}" placeholder="Rechercher dans mes notes…"
+           hx-get="{% url 'note_liste' %}"
+           hx-trigger="input changed delay:300ms, search"
+           hx-target="#notes-resultats"
+           hx-include="closest form"
+           hx-push-url="true">
     {% if tag %}<input type="hidden" name="tag" value="{{ tag }}">{% endif %}
     <button type="submit" class="btn">Chercher</button>
     {% if q or tag %}<a class="btn btn-ghost" href="{% url 'note_liste' %}">Réinitialiser</a>{% endif %}
@@ -24,25 +29,7 @@
     </div>
   {% endif %}
 
-  <div class="note-grid">
-    {% for note in notes %}
-      <a class="card note-card" href="{% url 'note_detail' note.pk %}">
-        <h2>{{ note.titre }}{% if note.epinglee %} 📌{% endif %}</h2>
-        <p class="muted">modifiée le {{ note.modifie_le|date:"d/m/Y H:i" }}</p>
-        <div>
-          {% for t in note.tags.all %}<span class="tag">{{ t.nom }}</span>{% endfor %}
-        </div>
-      </a>
-    {% empty %}
-      <div class="empty">
-        {% if q or tag %}
-          <p>Aucune note ne correspond à ta recherche.</p>
-          <a class="btn" href="{% url 'note_liste' %}">Voir toutes mes notes</a>
-        {% else %}
-          <p>Aucune note pour l'instant.</p>
-          <a class="btn btn-primary" href="{% url 'note_create' %}">Créer ma première note</a>
-        {% endif %}
-      </div>
-    {% endfor %}
+  <div id="notes-resultats">
+    {% include "devnotes/_resultats_notes.html" %}
   </div>
 {% endblock %}

@@ -1,0 +1,33 @@
+<div class="note-grid">
+  {% for note in page_obj %}
+    <a class="card note-card" href="{% url 'note_detail' note.pk %}">
+      <h2>{{ note.titre }}{% if note.epinglee %} 📌{% endif %}</h2>
+      <p class="muted">modifiée le {{ note.modifie_le|date:"d/m/Y H:i" }}</p>
+      <div>
+        {% for t in note.tags.all %}<span class="tag">{{ t.nom }}</span>{% endfor %}
+      </div>
+    </a>
+  {% empty %}
+    <div class="empty">
+      {% if q or tag %}
+        <p>Aucune note ne correspond à ta recherche.</p>
+        <a class="btn" href="{% url 'note_liste' %}">Voir toutes mes notes</a>
+      {% else %}
+        <p>Aucune note pour l'instant.</p>
+        <a class="btn btn-primary" href="{% url 'note_create' %}">Créer ma première note</a>
+      {% endif %}
+    </div>
+  {% endfor %}
+</div>
+
+{% if page_obj.has_other_pages %}
+  <nav class="pagination">
+    {% if page_obj.has_previous %}
+      <a class="btn btn-sm" href="?page={{ page_obj.previous_page_number }}{% if q %}&q={{ q|urlencode }}{% endif %}{% if tag %}&tag={{ tag|urlencode }}{% endif %}">← Précédent</a>
+    {% endif %}
+    <span class="muted">Page {{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span>
+    {% if page_obj.has_next %}
+      <a class="btn btn-sm" href="?page={{ page_obj.next_page_number }}{% if q %}&q={{ q|urlencode }}{% endif %}{% if tag %}&tag={{ tag|urlencode }}{% endif %}">Suivant →</a>
+    {% endif %}
+  </nav>
+{% endif %}
